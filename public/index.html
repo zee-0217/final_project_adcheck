@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdCheck</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="AdCheck 처음으로">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M8 12V8h4M20 8h4v4M24 20v4h-4M12 24H8v-4" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="m12 16 3 3 6-6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>Ad<span class="brand-accent">Check</span></span>
+      </a>
+      <p class="header-caption">소비자를 위한 광고 단서 도우미</p>
+    </header>
+    <main class="app-main">
+      <section class="intro" aria-labelledby="intro-heading">
+        <p class="eyebrow">광고를 이해하는 첫걸음</p>
+        <h1 id="intro-heading">궁금했던 광고,<br><span>단서부터 확인해요.</span></h1>
+        <p class="intro-description">광고 캡처나 기억나는 문구를 올려 주세요.<br>AI가 읽은 내용을 직접 확인하고 고칠 수 있어요.</p>
+        <ul class="intro-points">
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m7 16 4-4 3 3 3-3M8 8h.01"/></svg>이미지 한 장, 또는 기억나는 문구</li>
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5 5 5M5 19l4-1 11-11a2.1 2.1 0 0 0-3-3L6 15l-1 4Z"/></svg>AI가 읽고, 내가 고치는 단서</li>
+        </ul>
+      </section>
+      <div id="upload" class="workspace">
+        <div class="mode-tabs" role="tablist" aria-label="광고 확인 방법">
+          <button id="capture-tab" type="button" role="tab" aria-selected="true" aria-controls="capture-panel"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m7 16 4-4 3 3 3-3M8 8h.01"/></svg>캡처로 확인</button>
+          <button id="text-tab" type="button" role="tab" aria-selected="false" aria-controls="text-panel" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6h14M12 6v13M8 19h8M5 6v3M19 6v3"/></svg>글자로 확인</button>
+        </div>
+        <div id="upload-content"></div>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <p>AI는 단서를 찾고, <strong>사실은 기록이 말한다.</strong></p>
+      <span>AdCheck</span>
+    </footer>
+  </body>
+</html>

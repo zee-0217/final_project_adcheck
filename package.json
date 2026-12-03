@@ -1,0 +1,15 @@
+{
+  "name": "adcheck",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo no build step"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}
