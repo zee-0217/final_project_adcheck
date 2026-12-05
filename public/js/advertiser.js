@@ -61,6 +61,11 @@ function reportDate(value) {
   return /^\d{8}$/.test(date) ? `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}` : date;
 }
 
+function businessNumber(value) {
+  return /^\d{10}$/.test(value ?? "")
+    ? `${value.slice(0, 3)}-${value.slice(3, 5)}-${value.slice(5)}` : value ?? "찾지 못했어요";
+}
+
 function checkedTime(value) {
   const date = new Date(value);
   if (!value || !Number.isFinite(date.getTime())) return "시각 정보 없음";
@@ -87,7 +92,7 @@ function sellerInfo(candidate, sources) {
   if (!rows.size) rows.set("unknown", { brno: null, dates: new Set() });
   for (const row of rows.values()) {
     section.append(element("p", "advertiser-seller-row",
-      `사업자번호 ${row.brno ?? "찾지 못했어요"} · 신고일자 ${[...row.dates].join(", ") || "찾지 못했어요"}`));
+      `사업자번호 ${businessNumber(row.brno)} · 신고일자 ${[...row.dates].join(", ") || "찾지 못했어요"}`));
   }
   section.append(element("p", "advertiser-note", "광고주와 판매자는 다를 수 있어요."));
   return section;
@@ -133,8 +138,7 @@ function saveSelection(session, candidate, selectedBy) {
   } catch {
     const error = element("p", "error-message", "선택 내용을 저장하지 못했어요. 브라우저의 저장 공간 설정을 확인하고 다시 눌러 주세요.");
     error.setAttribute("role", "alert");
-    session.actions.replaceChildren(error, button("선택 다시 저장", () => saveSelection(session, candidate, selectedBy)),
-      button("처음으로", () => goHome(session), "advertiser-button advertiser-secondary"));
+    session.actions.replaceChildren(error, button("선택 다시 저장", () => saveSelection(session, candidate, selectedBy)));
     return;
   }
   session.selection = selection;
@@ -145,7 +149,7 @@ function saveSelection(session, candidate, selectedBy) {
   });
   const message = element("p", "advertiser-next", "제품·구매처 확인은 다음 버전에서 연결돼요");
   message.setAttribute("role", "status");
-  session.actions.replaceChildren(message, button("처음으로", () => goHome(session)));
+  session.actions.replaceChildren(message);
 }
 
 function candidateCard(session, candidate, index) {
@@ -162,7 +166,9 @@ function candidateCard(session, candidate, index) {
     const item = element("li", "");
     item.append(element("span", "advertiser-evidence-source", SOURCE_LABELS[evidence.source] ?? "출처"),
       element("p", "", text(evidence.text) ?? "근거 설명이 없어요."));
-    item.append(link("원문 보기", evidence.url) ?? element("small", "advertiser-note", "원문 링크 없음"));
+    if (evidence.url !== null) {
+      item.append(link("원문 보기", evidence.url) ?? element("small", "advertiser-note", "원문 링크 없음"));
+    }
     evidenceList.append(item);
   }
   card.append(evidenceList);
@@ -229,10 +235,10 @@ function showResult(session, result) {
     const reject = button("모두 아니에요", () => saveSelection(session, null, "none"), "advertiser-button advertiser-secondary");
     reject.dataset.advertiserChoice = "true";
     session.actions.append(reject);
-  } else if (result.status === "none") {
-    session.actions.append(button("처음으로", () => goHome(session)));
   }
-  session.root.append(cards, session.actions, manualLinks(result), sourceStatus(result));
+  const footer = element("div", "advertiser-footer");
+  footer.append(button("처음으로", () => goHome(session)));
+  session.root.append(cards, session.actions, manualLinks(result), sourceStatus(result), footer);
   heading.focus();
   if (result.status === "confirmed") saveSelection(session, candidates[0], "auto");
 }
