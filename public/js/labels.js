@@ -50,3 +50,7 @@ export const STATUS_LABELS = {
   skipped: "건너뜀",
   error: "오류",
 };
+
+export const CLUE_SOURCE_LABELS = {
+  official_guess: "추정 공식 사이트",
+};

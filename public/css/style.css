@@ -262,3 +262,9 @@ select { appearance: none; padding-right: 40px !important; background-image: url
   #advertiser .advertiser-heading { font-size: 26px; }
   #advertiser .advertiser-card { padding: 22px; }
 }
+
+/* 단서 화면 URL의 공식 사이트 제안 */
+.official-site-suggestion { display: grid; gap: 8px; min-width: 0; margin: 8px 0; padding: 14px; border: 1px solid #cce2f1; border-radius: 11px; color: #335e78; background: #f3f9fe; font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; }
+.official-site-suggestion .official-site-warning { color: #805f1e; font-size: 13px; }
+.official-site-suggestion .official-site-add { justify-self: start; min-height: 44px; padding: 8px 16px; border-color: #b5d9ec; color: #216485; background: #e9f6fd; }
+.clue-source[data-source="official_guess"] { color: #805f1e; background: #fff3d6; }

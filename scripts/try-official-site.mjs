@@ -13,7 +13,8 @@ async function main() {
     const domainGuesses = queries.domains.filter((domain) => domain.from === "ai").map((domain) => domain.value);
     const officialSiteGuess = await findOfficialSite({ name, domainGuesses });
     console.log(JSON.stringify({ name, domains: queries.domains, domainGuesses, officialSiteGuess,
-      method: officialSiteGuess?.method ?? null, sources: officialSiteGuess?.sources ?? [],
+      method: officialSiteGuess?.method ?? null, siteTitle: officialSiteGuess?.siteTitle ?? null,
+      sources: officialSiteGuess?.sources ?? [],
     }, null, 2));
   }
 }

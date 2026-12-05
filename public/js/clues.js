@@ -1,4 +1,7 @@
-import { CATEGORY_LABELS, PLATFORM_LABELS } from "./labels.js";
+import { CATEGORY_LABELS, PLATFORM_LABELS, CLUE_SOURCE_LABELS } from "./labels.js";
+
+// URL 제안 응답과 진행 중인 요청은 페이지 메모리에서만 재사용한다.
+const officialSiteCache = new Map();
 
 function entry(value, source = "ai", isNew = false) {
   return { value: value ?? "", source, initialValue: value ?? "", initialSource: source, isNew };
@@ -175,6 +178,10 @@ export async function renderClues(container, { clues, image = null, userText = {
     let editors = new Map();
     let urlEntry = null;
     let urlInput = null;
+    function updateArraySource(badge, item) {
+      updateSource(badge, item);
+      if (key === "urls" && item.source === "official_guess") badge.textContent = CLUE_SOURCE_LABELS.official_guess;
+    }
 
     if (key === "urls") {
       urlEntry = document.createElement("div");
@@ -205,6 +212,82 @@ export async function renderClues(container, { clues, image = null, userText = {
         }
       });
       urlAdd.addEventListener("click", addUrl);
+
+      const name = state.brands.find((item) => item.value.trim())?.value.trim();
+      if (name && !state.urls.some((item) => item.value.trim())) {
+        const suggestion = document.createElement("div");
+        suggestion.className = "official-site-suggestion";
+        suggestion.setAttribute("role", "status");
+        suggestion.setAttribute("aria-live", "polite");
+        urlEntry.querySelector("#clue-urls-guidance").after(suggestion);
+        let cancelled = false;
+        const cancelSuggestion = () => {
+          cancelled = true;
+          suggestion.replaceChildren();
+          suggestion.hidden = true;
+        };
+        urlInput.addEventListener("input", cancelSuggestion);
+        urlAdd.addEventListener("click", cancelSuggestion);
+        fields.addEventListener("input", (event) => {
+          if (event.composedPath().some((node) => ["brands", "urls"].includes(node.dataset?.field))) cancelSuggestion();
+        });
+        fields.addEventListener("click", (event) => {
+          if (event.target.closest?.(".delete-clue") &&
+              event.composedPath().some((node) => node.dataset?.field === "brands")) cancelSuggestion();
+        });
+        requestAnimationFrame(async () => {
+          if (cancelled || destroyed) return;
+          suggestion.textContent = "공식 사이트를 찾는 중이에요…";
+          const cacheKey = name.normalize("NFKC").toLowerCase();
+          if (!officialSiteCache.has(cacheKey)) {
+            officialSiteCache.set(cacheKey, (async () => {
+              try {
+                const response = await fetch("/api/official-site", { method: "POST",
+                  headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }),
+                  signal: AbortSignal.timeout(60_000) });
+                const data = await response.json();
+                if (["found", "not_found", "ai_limit"].includes(data?.reason)) return data;
+                return { officialSiteGuess: null, reason: [429, 502, 503, 504].includes(response.status) ? "ai_limit" : "not_found" };
+              } catch {
+                return { officialSiteGuess: null, reason: "ai_limit" };
+              }
+            })());
+          }
+          const result = await officialSiteCache.get(cacheKey);
+          if (cancelled || destroyed || state.urls.some((item) => item.value.trim())) return;
+          suggestion.replaceChildren();
+          const guess = result.officialSiteGuess;
+          if (result.reason === "found" && typeof guess?.domain === "string" && guess.domain.trim()) {
+            const title = document.createElement("p");
+            title.textContent = `공식 사이트로 추정돼요: ${guess.domain}`;
+            const evidence = document.createElement("p");
+            evidence.className = "field-note";
+            evidence.textContent = guess.method === "footer" ? `사이트 하단 상호: ${guess.footerName}`
+              : guess.method === "title" ? `사이트 제목: ${guess.siteTitle}. 하단 상호는 확인하지 못했어요`
+              : "검색 결과로 찾았어요. 하단 상호는 확인하지 못했어요";
+            const warning = document.createElement("p");
+            warning.className = "official-site-warning";
+            warning.textContent = "광고 속 주소가 아니에요";
+            const accept = document.createElement("button");
+            accept.type = "button";
+            accept.className = "official-site-add";
+            accept.textContent = "추가";
+            accept.addEventListener("click", () => {
+              if (cancelled || destroyed || state.urls.some((item) => item.value.trim())) return;
+              state.urls = state.urls.filter((item) => item.value.trim());
+              state.urls.push(entry(`https://${guess.domain}`, "official_guess"));
+              cancelSuggestion();
+              drawChips();
+              list.lastElementChild.querySelector(".edit-clue").focus();
+            });
+            suggestion.append(title, evidence, warning, accept);
+          } else {
+            suggestion.textContent = result.reason === "ai_limit"
+              ? "지금은 AI 사용량이 많아 공식 사이트를 찾지 못했어요. 주소를 직접 붙여 넣어 주세요"
+              : "공식 사이트를 확인하지 못했어요";
+          }
+        });
+      }
     }
 
     function updateEmpty() {
@@ -243,7 +326,7 @@ export async function renderClues(container, { clues, image = null, userText = {
         edit.setAttribute("aria-label", `${label} 수정·완료`);
         remove.setAttribute("aria-label", `${label} 삭제`);
         text.textContent = item.value || "찾지 못했어요";
-        updateSource(source, item);
+        updateArraySource(source, item);
 
         function setEditing(editing, focus = false) {
           input.hidden = !editing;
@@ -264,7 +347,7 @@ export async function renderClues(container, { clues, image = null, userText = {
         input.addEventListener("input", () => {
           updateClueValue(item, input.value);
           text.textContent = item.value || "찾지 못했어요";
-          updateSource(source, item);
+          updateArraySource(source, item);
           updateEmpty();
         });
         remove.addEventListener("click", () => {

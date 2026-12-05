@@ -145,13 +145,16 @@ export default async function handler(req, res) {
     const candidates = collectCandidates(queries, sources);
     const scored = scoreCandidates(candidates, queries, sources);
     const decision = decide(scored);
-    const notice = body.basis === "official_guess"
+    const urls = (body.confirmedClues.urls ?? []).filter((item) => text(item.value));
+    const officialOnly = urls.length > 0 && urls.every((item) => item.source === "official_guess");
+    const notice = body.basis === "official_guess" || officialOnly
       ? "광고 속 링크가 아니라 브랜드 공식 사이트로 조회한 결과예요. 이 광고를 공식 브랜드가 냈는지는 확인되지 않았어요." : null;
     if (notice) {
       if (decision.status === "confirmed") decision.status = "candidates";
       decision.candidates = decision.candidates.map((candidate) => ({ ...candidate, grade: "estimated" }));
     }
-    if (!queries.domains.some((domain) => domain.from === "clue")) {
+    if (!(body.confirmedClues.urls ?? []).some((item) => item.source === "official_guess") &&
+        !queries.domains.some((domain) => domain.from === "clue")) {
       const candidate = decision.candidates.find((item) => item.domain === null &&
         item.evidence.some((evidence) => evidence.type === "ad_name"));
       if (candidate) {

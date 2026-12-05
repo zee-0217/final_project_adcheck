@@ -196,10 +196,11 @@ function candidateCard(session, candidate, index) {
   if (seller) card.append(seller);
   const guess = candidate.officialSiteGuess;
   const domain = text(guess?.domain);
-  if (domain && (guess?.method === "search" || text(guess?.footerName))) {
+  if (domain && (["search", "title"].includes(guess?.method) || text(guess?.footerName))) {
     const section = element("div", "advertiser-official-site");
     section.append(element("p", "", guess.method === "search"
       ? `검색 결과로 이 브랜드의 공식 사이트로 추정돼요: ${domain} (사이트 하단 상호는 확인하지 못했어요)`
+      : guess.method === "title" ? `이 브랜드의 공식 사이트로 추정돼요: ${domain} (사이트 제목: ${guess.siteTitle}. 하단 상호는 확인하지 못했어요)`
       : `이 브랜드의 공식 사이트로 추정돼요: ${domain} (사이트 하단 상호: ${guess.footerName})`));
     const retry = button("이 주소로 조회하기", () => {
       if (activeSession !== session || session.controller || session.selection) return;
