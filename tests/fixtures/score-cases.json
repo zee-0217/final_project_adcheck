@@ -98,5 +98,25 @@
       }]
     }],
     "expected": { "status": "none", "topKey": null, "topScore": null, "candidateCount": 0 }
+  },
+  {
+    "label": "사: 디다 + dida.co.kr → 이름과 도메인을 가진 후보 1개",
+    "queries": {
+      "brandTerms": [{ "value": "디다", "from": "clue" }, { "value": "DIDA", "from": "ai" }],
+      "domains": [{ "value": "dida.co.kr", "from": "clue" }],
+      "accountNames": [], "adCopy": []
+    },
+    "sources": [{
+      "source": "site_footer", "status": "not_found", "query": "dida.co.kr",
+      "url": "https://dida.co.kr/", "message": null, "checkedAt": "2026-12-06T00:00:00.000Z",
+      "records": [{
+        "name": null, "domain": "dida.co.kr", "sourceUrl": "https://dida.co.kr/",
+        "detail": { "brno": null, "mailOrderNo": null, "ceo": null, "finalUrl": "https://dida.co.kr/" }
+      }]
+    }],
+    "expected": {
+      "status": "candidates", "topKey": "dida.co.kr", "topScore": 40, "candidateCount": 1,
+      "topName": "디다", "topGrade": "estimated"
+    }
   }
 ]
