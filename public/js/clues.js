@@ -151,16 +151,53 @@ export async function renderClues(container, { clues, image = null, userText = {
     const empty = section.querySelector(".empty-clue");
     const add = section.querySelector(".add-clue");
     let editors = new Map();
+    let urlEntry = null;
+    let urlInput = null;
+
+    if (key === "urls") {
+      urlEntry = document.createElement("div");
+      urlEntry.className = "field";
+      urlEntry.innerHTML = `
+        <p id="clue-urls-guidance" class="field-note">광고의 '더 알아보기'나 '구매하기'를 눌러 열린 쇼핑몰 주소를 복사해 붙여 주세요. 판매자 정보를 확인하는 데 쓰여요.</p>
+        <input type="text" inputmode="url" autocapitalize="off" spellcheck="false" aria-label="쇼핑몰 주소 입력" aria-describedby="clue-urls-guidance" placeholder="쇼핑몰 주소를 붙여 주세요">
+        <button type="button" disabled>추가</button>
+      `;
+      empty.after(urlEntry);
+      urlInput = urlEntry.querySelector("input");
+      const urlAdd = urlEntry.querySelector("button");
+      const addUrl = () => {
+        const value = urlInput.value.trim();
+        if (!value) return;
+        state.urls = state.urls.filter((item) => item.value.trim());
+        state.urls.push(entry(value, "user", true));
+        urlInput.value = "";
+        urlAdd.disabled = true;
+        drawChips();
+        list.lastElementChild.querySelector(".edit-clue").focus();
+      };
+      urlInput.addEventListener("input", () => { urlAdd.disabled = !urlInput.value.trim(); });
+      urlInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.isComposing) {
+          event.preventDefault();
+          addUrl();
+        }
+      });
+      urlAdd.addEventListener("click", addUrl);
+    }
 
     function updateEmpty() {
       empty.hidden = state[key].some((item) => item.value.trim());
+      if (urlEntry) {
+        urlEntry.hidden = empty.hidden;
+        add.hidden = !empty.hidden;
+      }
       updateConfirm();
     }
 
     function drawChips() {
       list.replaceChildren();
       editors = new Map();
-      if (!state[key].length) state[key].push(entry("", "user", true));
+      if (!state[key].length && key !== "urls") state[key].push(entry("", "user", true));
       for (const item of state[key]) {
         const chip = document.createElement("li");
         chip.className = "clue-chip";
@@ -211,7 +248,8 @@ export async function renderClues(container, { clues, image = null, userText = {
         remove.addEventListener("click", () => {
           state[key].splice(state[key].indexOf(item), 1);
           drawChips();
-          add.focus();
+          if (urlEntry && !urlEntry.hidden) urlInput.focus();
+          else add.focus();
         });
         list.append(chip);
       }
@@ -290,12 +328,22 @@ export async function renderClues(container, { clues, image = null, userText = {
     state = null;
     container.innerHTML = `
       <div class="clues-complete">
-        <p tabindex="-1">광고주 찾기는 다음 버전에서 연결돼요</p>
-        <button type="button">처음으로</button>
+        <p role="status">광고 기록과 판매자 정보를 찾는 중이에요</p>
       </div>
     `;
-    container.querySelector("button").addEventListener("click", onHome);
-    container.querySelector("p").focus();
+    const advertiser = document.querySelector("#advertiser");
+    void import("./advertiser.js").then(({ showAdvertiser }) => {
+      advertiser.addEventListener("advertiser:home", onHome, { once: true });
+      return showAdvertiser(confirmedClues);
+    }).catch(() => {
+      advertiser?.removeEventListener("advertiser:home", onHome);
+      container.querySelector("p").textContent = "광고주 조회 화면을 열지 못했어요. 처음으로 돌아가 다시 시도해 주세요.";
+      const home = document.createElement("button");
+      home.type = "button";
+      home.textContent = "처음으로";
+      home.addEventListener("click", onHome);
+      container.querySelector(".clues-complete").append(home);
+    });
   });
 
   return {

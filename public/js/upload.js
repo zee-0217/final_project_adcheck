@@ -1,9 +1,34 @@
 import { PLATFORM_LABELS } from "./labels.js";
 import { extractClues, ExtractionError } from "./api.js";
 import { renderClues } from "./clues.js";
+import { resizeImage } from "./resize.js";
 
 const MAX_SIZE = 10 * 1024 * 1024;
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+let pendingImage = null;
+
+/** 축소 이미지 Base64를 한 번만 꺼낸다. 파일·브라우저 저장소에는 보관하지 않는다. */
+export function takePendingImage() {
+  const image = pendingImage;
+  pendingImage = null;
+  return image;
+}
+
+async function createPendingImage(file) {
+  if (!file) return null;
+  try {
+    const resized = await resizeImage(file);
+    return await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result.split(",")[1] : null);
+      reader.onerror = reader.onabort = () => resolve(null);
+      reader.readAsDataURL(resized);
+    });
+  } catch {
+    // 추가 이미지 준비에 실패해도 이미 읽은 단서는 그대로 확인할 수 있다.
+    return null;
+  }
+}
 
 export function initUpload(container) {
   container.querySelector("#upload-content").innerHTML = `
@@ -182,6 +207,7 @@ export function initUpload(container) {
   }
 
   function clearImage() {
+    pendingImage = null;
     selectionVersion++;
     isSelecting = false;
     releasePreview();
@@ -318,8 +344,10 @@ export function initUpload(container) {
     status.textContent = "광고에서 단서를 읽는 중이에요";
     try {
       const clues = await extractClues(values);
+      const nextPendingImage = await createPendingImage(values.image);
       await showClues(clues, values);
       clearImage();
+      pendingImage = nextPendingImage;
       status.textContent = "";
     } catch (failure) {
       status.textContent = "";

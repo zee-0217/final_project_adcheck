@@ -1,0 +1,10 @@
+{
+  "brands": [{ "value": "가나다라없는브랜드", "source": "user" }],
+  "adCopy": [],
+  "urls": [],
+  "accountName": null,
+  "productName": null,
+  "productCategory": null,
+  "platform": { "value": "unknown", "source": "user" },
+  "aiOriginal": null
+}
