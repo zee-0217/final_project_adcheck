@@ -1,0 +1,106 @@
+[
+  {
+    "name": "가: 제품명·브랜드가 있고 광고주를 사용자가 고름",
+    "confirmedClues": {
+      "brands": [{ "value": "하루", "source": "user" }],
+      "adCopy": [{ "value": "하루 레몬티 출시", "source": "user" }],
+      "urls": [{ "value": "https://haru-shop.example/", "source": "user" }],
+      "accountName": null,
+      "productName": { "value": "하루 레몬티", "source": "ai" },
+      "productCategory": { "value": "일반식품", "source": "ai" },
+      "platform": { "value": "인스타그램", "source": "user" },
+      "aiOriginal": {
+        "is_ad": true, "image_quality": "no_image",
+        "brands": [{ "text": "하루", "evidence": "user_text" }],
+        "ad_copy": ["하루 레몬티 출시"], "urls": [], "account_name": null,
+        "product_name": "하루 레몬티", "product_category": "일반식품",
+        "platform_guess": "인스타그램", "notes": null
+      }
+    },
+    "selectedAdvertiser": {
+      "key": "haru-shop.example", "name": "하루상점", "domain": "haru-shop.example", "grade": "estimated",
+      "evidence": [{
+        "type": "domain_match", "source": "user_clue", "text": "입력한 도메인과 후보 도메인이 같아요",
+        "url": "https://haru-shop.example/", "grade": "estimated", "points": 20
+      }],
+      "selectedBy": "user", "checkedAt": "2026-12-06T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "나: 브랜드만 있고 광고주는 auto",
+    "confirmedClues": {
+      "brands": [{ "value": "모노", "source": "ai" }],
+      "adCopy": [],
+      "urls": [{ "value": "https://mono-shop.example/", "source": "ai" }],
+      "accountName": null, "productName": null,
+      "productCategory": { "value": "패션·의류·잡화", "source": "ai" },
+      "platform": null,
+      "aiOriginal": {
+        "is_ad": true, "image_quality": "good",
+        "brands": [{ "text": "모노", "evidence": "logo" }],
+        "ad_copy": [], "urls": ["https://mono-shop.example/"], "account_name": null,
+        "product_name": null, "product_category": "패션·의류·잡화",
+        "platform_guess": "모름", "notes": null
+      }
+    },
+    "selectedAdvertiser": {
+      "key": "mono-shop.example", "name": "모노", "domain": "mono-shop.example", "grade": "confirmed",
+      "evidence": [
+        {
+          "type": "meta_page_match", "source": "meta_ad_library", "text": "Meta 광고 페이지 이름이 브랜드나 계정명과 같아요",
+          "url": "https://www.facebook.com/ads/library/?view_all_page_id=0000000000", "grade": "confirmed", "points": 35
+        },
+        {
+          "type": "domain_match", "source": "user_clue", "text": "입력한 도메인과 후보 도메인이 같아요",
+          "url": "https://mono-shop.example/", "grade": "estimated", "points": 20
+        }
+      ],
+      "selectedBy": "auto", "checkedAt": "2026-12-06T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "다: 투자 강의 광고 — 제품 없음",
+    "confirmedClues": {
+      "brands": [{ "value": "배움연구소", "source": "user" }],
+      "adCopy": [{ "value": "투자 입문 강의", "source": "user" }],
+      "urls": [], "accountName": null,
+      "productName": { "value": "투자 입문 강의", "source": "ai" },
+      "productCategory": { "value": "투자·금융", "source": "ai" },
+      "platform": { "value": "유튜브", "source": "user" },
+      "aiOriginal": {
+        "is_ad": true, "image_quality": "no_image",
+        "brands": [{ "text": "배움연구소", "evidence": "user_text" }],
+        "ad_copy": ["투자 입문 강의"], "urls": [], "account_name": null,
+        "product_name": "투자 입문 강의", "product_category": "투자·금융",
+        "platform_guess": "유튜브", "notes": null
+      }
+    },
+    "selectedAdvertiser": {
+      "key": "배움연구소", "name": "배움연구소", "domain": null, "grade": "estimated",
+      "evidence": [{
+        "type": "ad_name", "source": "user_clue",
+        "text": "광고에 적힌 이름이에요. 아래 링크에서 실제 광고주인지 확인해 보세요",
+        "url": null, "grade": "estimated", "points": 10
+      }],
+      "selectedBy": "user", "checkedAt": "2026-12-06T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "라: 광고주 selectedBy none",
+    "confirmedClues": {
+      "brands": [{ "value": "봄빛", "source": "user" }], "adCopy": [], "urls": [],
+      "accountName": { "value": "@봄빛상점", "source": "user" },
+      "productName": { "value": "핸드크림", "source": "ai" }, "productCategory": null,
+      "platform": { "value": "인스타그램", "source": "user" },
+      "aiOriginal": {
+        "is_ad": true, "image_quality": "no_image", "brands": [{ "text": "봄빛", "evidence": "user_text" }], "ad_copy": [], "urls": [],
+        "account_name": "@봄빛상점", "product_name": "핸드크림", "product_category": "모름",
+        "platform_guess": "인스타그램", "notes": null
+      }
+    },
+    "selectedAdvertiser": {
+      "key": null, "name": "봄빛상점", "domain": "bombit-shop.example", "grade": "unavailable", "evidence": [],
+      "selectedBy": "none", "checkedAt": "2026-12-06T00:00:00.000Z"
+    }
+  }
+]

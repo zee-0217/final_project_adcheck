@@ -41,6 +41,7 @@ export const GRADE_LABELS = {
   estimated: "추정",
   unavailable: "확인 불가",
   manual: "직접 확인",
+  not_applicable: "해당 없음",
 };
 
 export const STATUS_LABELS = {
@@ -53,4 +54,22 @@ export const STATUS_LABELS = {
 
 export const CLUE_SOURCE_LABELS = {
   official_guess: "추정 공식 사이트",
+};
+
+export const PRODUCT_SOURCE_LABELS = {
+  official_mall: "광고주 공식몰",
+  sale_page: "판매 페이지",
+  naver_shopping_link: "네이버쇼핑 검색",
+  coupang_link: "쿠팡 검색",
+  mfds_hff: "식약처 건강기능식품 원재료",
+  mfds_food: "식약처 식품 원재료",
+  mfds_overseas_block: "식약처 해외직구 위해식품 차단정보",
+  ai_clue: "AI가 읽은 단서",
+};
+
+export const FIELD_LABELS = {
+  image: "제품 사진",
+  category: "제품 분류",
+  ingredients: "원재료",
+  hazard: "위해정보",
 };
