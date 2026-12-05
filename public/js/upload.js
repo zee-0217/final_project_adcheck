@@ -7,11 +7,14 @@ const MAX_SIZE = 10 * 1024 * 1024;
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 let pendingImage = null;
 
-/** 축소 이미지 Base64를 한 번만 꺼낸다. 파일·브라우저 저장소에는 보관하지 않는다. */
+/** 축소 이미지 Base64를 메모리에서 읽는다. 파일·브라우저 저장소에는 보관하지 않는다. */
 export function takePendingImage() {
-  const image = pendingImage;
+  return pendingImage;
+}
+
+/** 처음으로 돌아가거나 새 이미지를 선택할 때 보관한 이미지를 비운다. */
+export function clearPendingImage() {
   pendingImage = null;
-  return image;
 }
 
 async function createPendingImage(file) {
@@ -150,6 +153,7 @@ export function initUpload(container) {
   }
 
   function returnHome() {
+    clearPendingImage();
     clearFeedback();
     form.reset();
     clearImage();
@@ -167,6 +171,13 @@ export function initUpload(container) {
       userText: values.text,
       platform: values.platform,
       onHome: returnHome,
+      onBack: () => {
+        currentScreen = "upload";
+        form.hidden = false;
+        modeTabs.hidden = false;
+        resultSection.hidden = true;
+        tabs.find(tab => tab.getAttribute("aria-selected") === "true")?.focus();
+      },
     });
     currentScreen = "clues";
     form.hidden = true;
@@ -207,7 +218,6 @@ export function initUpload(container) {
   }
 
   function clearImage() {
-    pendingImage = null;
     selectionVersion++;
     isSelecting = false;
     releasePreview();
@@ -264,6 +274,7 @@ export function initUpload(container) {
       URL.revokeObjectURL(candidateUrl);
       return;
     }
+    clearPendingImage();
     releasePreview();
     selectedFile = file;
     previewUrl = candidateUrl;
@@ -346,7 +357,6 @@ export function initUpload(container) {
       const clues = await extractClues(values);
       const nextPendingImage = await createPendingImage(values.image);
       await showClues(clues, values);
-      clearImage();
       pendingImage = nextPendingImage;
       status.textContent = "";
     } catch (failure) {

@@ -108,6 +108,25 @@ function goHome(session) {
   session.root.dispatchEvent(new Event("advertiser:home"));
 }
 
+function previousButton(session, disabled = false) {
+  const back = button("← 이전으로", () => {
+    if (activeSession !== session || session.root.getAttribute("aria-busy") === "true") return;
+    const previous = session.basis === "official_guess" ? session.previousResults?.pop() : null;
+    if (previous) {
+      session.clues = previous.clues;
+      session.basis = previous.basis;
+      session.selection = null;
+      try { sessionStorage.removeItem("selectedAdvertiser"); } catch { /* 이전 화면 복원은 계속한다. */ }
+      showResult(session, previous.result, previous.notice);
+    } else {
+      activeSession = null;
+      session.root.dispatchEvent(new Event("advertiser:back"));
+    }
+  }, "screen-back");
+  back.disabled = disabled;
+  return back;
+}
+
 function showLoading(session) {
   const heading = element("h2", "advertiser-heading", "광고 기록과 판매자 정보를 찾는 중이에요");
   heading.tabIndex = -1;
@@ -118,7 +137,7 @@ function showLoading(session) {
   spinner.setAttribute("aria-hidden", "true");
   loading.append(spinner, element("p", "advertiser-note", "출처마다 확인하고 있어요. 잠시만 기다려 주세요."));
   session.root.setAttribute("aria-busy", "true");
-  session.root.replaceChildren(heading, loading, button("처음으로", () => goHome(session), "advertiser-button advertiser-secondary"));
+  session.root.replaceChildren(previousButton(session, true), heading, loading, button("처음으로", () => goHome(session), "advertiser-button advertiser-secondary"));
   heading.focus();
 }
 
@@ -133,6 +152,7 @@ function saveSelection(session, candidate, selectedBy) {
     selectedBy,
     checkedAt: text(session.result.checkedAt) ?? new Date().toISOString(),
   };
+  if (session.basis === "official_guess") selection.basis = "official_guess";
   try {
     sessionStorage.setItem("selectedAdvertiser", JSON.stringify(selection));
   } catch {
@@ -174,6 +194,31 @@ function candidateCard(session, candidate, index) {
   card.append(evidenceList);
   const seller = sellerInfo(candidate, session.result.sources);
   if (seller) card.append(seller);
+  const guess = candidate.officialSiteGuess;
+  const domain = text(guess?.domain);
+  if (domain && (guess?.method === "search" || text(guess?.footerName))) {
+    const section = element("div", "advertiser-official-site");
+    section.append(element("p", "", guess.method === "search"
+      ? `검색 결과로 이 브랜드의 공식 사이트로 추정돼요: ${domain} (사이트 하단 상호는 확인하지 못했어요)`
+      : `이 브랜드의 공식 사이트로 추정돼요: ${domain} (사이트 하단 상호: ${guess.footerName})`));
+    const retry = button("이 주소로 조회하기", () => {
+      if (activeSession !== session || session.controller || session.selection) return;
+      const confirmedClues = structuredClone(session.clues);
+      confirmedClues.urls = [...list(confirmedClues.urls)];
+      const value = `https://${domain}`;
+      if (!confirmedClues.urls.some((item) => item?.value === value)) confirmedClues.urls.push({ value, source: "user" });
+      (session.previousResults ??= []).push({ result: session.result, notice: session.notice,
+        clues: session.clues, basis: session.basis ?? null });
+      session.clues = confirmedClues;
+      session.basis = "official_guess";
+      void requestAdvertiser(session);
+    });
+    retry.dataset.advertiserChoice = "true";
+    section.append(retry);
+    const siteLink = link("사이트 열기", guess.url);
+    if (siteLink) section.append(siteLink);
+    card.append(section);
+  }
   if (session.result.status === "candidates") {
     const choose = button("이 곳이 맞아요", () => saveSelection(session, candidate, "user"));
     choose.dataset.advertiserChoice = "true";
@@ -216,7 +261,7 @@ function sourceStatus(result) {
   return section;
 }
 
-function showResult(session, result) {
+function showResult(session, result, notice = null) {
   session.result = result;
   const titles = {
     confirmed: "기록에서 확인된 광고주예요",
@@ -225,7 +270,15 @@ function showResult(session, result) {
   };
   const heading = element("h2", "advertiser-heading", titles[result.status]);
   heading.tabIndex = -1;
-  session.root.replaceChildren(heading);
+  session.root.replaceChildren(previousButton(session), heading);
+  const noticeText = text(notice) ?? text(result.notice);
+  session.notice = noticeText;
+  if (noticeText) {
+    const guidance = element("div", "advertiser-notice", noticeText);
+    guidance.setAttribute("role", "status");
+    guidance.setAttribute("aria-live", "polite");
+    heading.before(guidance);
+  }
   if (result.status === "none") session.root.append(element("p", "advertiser-description", "아래 링크에서 직접 확인할 수 있어요"));
   const cards = element("div", "advertiser-cards");
   const candidates = result.status === "none" ? [] : list(result.candidates).slice(0, result.status === "confirmed" ? 1 : 3);
@@ -250,6 +303,7 @@ async function requestAdvertiser(session) {
   showLoading(session);
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   const payload = { confirmedClues: session.clues, imageBase64: session.imageBase64, mimeType: session.imageBase64 ? "image/jpeg" : null };
+  if (session.basis === "official_guess") payload.basis = "official_guess";
   let body = null;
   try {
     body = JSON.stringify(payload);
@@ -264,7 +318,7 @@ async function requestAdvertiser(session) {
     const result = data.result;
     if (!result || !["confirmed", "candidates", "none"].includes(result.status) || !Array.isArray(result.candidates) ||
         (result.status === "confirmed" && !result.candidates.length)) throw new Error("광고주 조회 결과의 형식이 올바르지 않아요. 다시 시도해 주세요.");
-    if (activeSession === session) showResult(session, result);
+    if (activeSession === session) showResult(session, result, data.notice);
   } catch (error) {
     if (activeSession !== session) return;
     const message = controller.signal.aborted ? "40초 안에 응답을 받지 못했어요. 다시 시도해 주세요."
@@ -272,7 +326,7 @@ async function requestAdvertiser(session) {
         : error.message || "광고주 정보를 찾지 못했어요. 다시 시도해 주세요.";
     const notice = element("p", "error-message", message);
     notice.setAttribute("role", "alert");
-    session.root.replaceChildren(element("h2", "advertiser-heading", "광고주 정보를 다시 찾아볼까요?"), notice,
+    session.root.replaceChildren(previousButton(session), element("h2", "advertiser-heading", "광고주 정보를 다시 찾아볼까요?"), notice,
       button("다시 시도", () => { void requestAdvertiser(session); }),
       button("처음으로", () => goHome(session), "advertiser-button advertiser-secondary"));
   } finally {

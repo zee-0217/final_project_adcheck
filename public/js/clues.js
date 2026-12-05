@@ -72,8 +72,10 @@ async function createThumbnail(file) {
 }
 
 /** 이미지는 대조용 축소본만 메모리에 두며, sessionStorage나 콘솔에는 넣지 않는다. */
-export async function renderClues(container, { clues, image = null, userText = {}, platform = "unknown", onHome }) {
+export async function renderClues(container, { clues, image = null, userText = {}, platform = "unknown", onHome, onBack }) {
   let state = createCluesState(clues, userText, platform);
+  let isFinding = false;
+  let destroyed = false;
   let thumbnailUrl = null;
   let thumbnail = null;
   const hadImage = Boolean(image);
@@ -84,6 +86,7 @@ export async function renderClues(container, { clues, image = null, userText = {
 
   container.innerHTML = `
     <div class="clues-screen">
+      <button id="clues-back" class="screen-back" type="button">← 이전으로</button>
       <h2 id="clues-heading" tabindex="-1">AI가 광고에서 읽은 단서예요</h2>
       <p>틀린 부분은 고쳐 주세요. 고친 내용으로 광고주를 찾아요.</p>
       <figure id="clues-preview" class="clues-preview" hidden>
@@ -107,6 +110,25 @@ export async function renderClues(container, { clues, image = null, userText = {
   const required = container.querySelector("#clues-required");
   const error = container.querySelector("#clues-error");
   const preview = container.querySelector("#clues-preview");
+  const back = container.querySelector("#clues-back");
+  const advertiser = document.querySelector("#advertiser");
+  back.addEventListener("click", () => {
+    if (!isFinding && !destroyed) onBack?.();
+  });
+
+  function restoreClues() {
+    if (destroyed) return;
+    advertiser.classList.add("hidden");
+    advertiser.replaceChildren();
+    container.hidden = false;
+    isFinding = false;
+    back.disabled = false;
+    updateConfirm();
+    try { sessionStorage.removeItem("selectedAdvertiser"); } catch { /* 이전 화면 복원은 계속한다. */ }
+    container.querySelector("#clues-heading").focus();
+  }
+  advertiser?.addEventListener("advertiser:back", restoreClues);
+  advertiser?.addEventListener("advertiser:home", onHome, { once: true });
 
   if (thumbnail) {
     thumbnailUrl = URL.createObjectURL(thumbnail);
@@ -116,7 +138,7 @@ export async function renderClues(container, { clues, image = null, userText = {
   thumbnail = null;
   container.querySelector("#clues-preview-error").hidden = !hadImage || Boolean(thumbnailUrl);
   container.querySelector("#quality-guidance").hidden = !["low", "cropped"].includes(clues.image_quality);
-  container.querySelector("#ad-guidance").hidden = clues.is_ad !== false;
+  container.querySelector("#ad-guidance").hidden = !hadImage || clues.is_ad !== false;
 
   function releaseThumbnail() {
     preview.querySelector("img").removeAttribute("src");
@@ -125,8 +147,8 @@ export async function renderClues(container, { clues, image = null, userText = {
   }
 
   function updateConfirm() {
-    confirm.disabled = !hasSearchClue(state);
-    required.hidden = !confirm.disabled;
+    confirm.disabled = isFinding || !hasSearchClue(state);
+    required.hidden = hasSearchClue(state);
     error.textContent = "";
   }
 
@@ -324,30 +346,29 @@ export async function renderClues(container, { clues, image = null, userText = {
       return;
     }
     console.log(confirmedClues);
-    releaseThumbnail();
-    state = null;
-    container.innerHTML = `
-      <div class="clues-complete">
-        <p role="status">광고 기록과 판매자 정보를 찾는 중이에요</p>
-      </div>
-    `;
-    const advertiser = document.querySelector("#advertiser");
+    isFinding = true;
+    back.disabled = true;
+    updateConfirm();
     void import("./advertiser.js").then(({ showAdvertiser }) => {
-      advertiser.addEventListener("advertiser:home", onHome, { once: true });
+      if (destroyed) return;
       return showAdvertiser(confirmedClues);
     }).catch(() => {
-      advertiser?.removeEventListener("advertiser:home", onHome);
-      container.querySelector("p").textContent = "광고주 조회 화면을 열지 못했어요. 처음으로 돌아가 다시 시도해 주세요.";
-      const home = document.createElement("button");
-      home.type = "button";
-      home.textContent = "처음으로";
-      home.addEventListener("click", onHome);
-      container.querySelector(".clues-complete").append(home);
+      if (destroyed) return;
+      container.hidden = false;
+      error.textContent = "광고주 조회 화면을 열지 못했어요. 다시 시도해 주세요.";
+    }).finally(() => {
+      if (destroyed) return;
+      isFinding = false;
+      back.disabled = false;
+      confirm.disabled = !hasSearchClue(state);
     });
   });
 
   return {
     destroy() {
+      destroyed = true;
+      advertiser?.removeEventListener("advertiser:back", restoreClues);
+      advertiser?.removeEventListener("advertiser:home", onHome);
       releaseThumbnail();
       state = null;
       container.replaceChildren();

@@ -145,7 +145,25 @@ export default async function handler(req, res) {
     const candidates = collectCandidates(queries, sources);
     const scored = scoreCandidates(candidates, queries, sources);
     const decision = decide(scored);
-    return res.status(200).json({ ok: true, result: {
+    const notice = body.basis === "official_guess"
+      ? "광고 속 링크가 아니라 브랜드 공식 사이트로 조회한 결과예요. 이 광고를 공식 브랜드가 냈는지는 확인되지 않았어요." : null;
+    if (notice) {
+      if (decision.status === "confirmed") decision.status = "candidates";
+      decision.candidates = decision.candidates.map((candidate) => ({ ...candidate, grade: "estimated" }));
+    }
+    if (!queries.domains.some((domain) => domain.from === "clue")) {
+      const candidate = decision.candidates.find((item) => item.domain === null &&
+        item.evidence.some((evidence) => evidence.type === "ad_name"));
+      if (candidate) {
+        try {
+          const { findOfficialSite } = await import("../lib/official-site.js");
+          const officialSiteGuess = await findOfficialSite({ name: candidate.name,
+            domainGuesses: queries.domains.filter((domain) => domain.from === "ai").map((domain) => domain.value) });
+          if (officialSiteGuess) candidate.officialSiteGuess = officialSiteGuess;
+        } catch { /* 공식 사이트를 확인하지 못해도 기존 식별 결과는 유지한다. */ }
+      }
+    }
+    return res.status(200).json({ ok: true, ...(notice ? { notice } : {}), result: {
       status: decision.status, candidates: decision.candidates, links,
       sources: sources.map((source) => ({ ...source, records: source.records.slice(0, MAX_SOURCE_RECORDS) })),
       checkedAt: new Date().toISOString(),
