@@ -1,0 +1,76 @@
+[
+  {
+    "label": "가: 공정위와 도메인 일치로 단독 확정",
+    "queries": {
+      "brandTerms": [],
+      "domains": [{ "value": "hanul-shop.example", "from": "clue" }],
+      "accountNames": [],
+      "adCopy": []
+    },
+    "sources": [
+      {
+        "source": "site_footer", "status": "found", "query": "hanul-shop.example",
+        "url": "https://hanul-shop.example/", "message": null, "checkedAt": "2026-12-05T00:00:00.000Z",
+        "records": [{
+          "name": "주식회사 하늘상점", "domain": "hanul-shop.example", "sourceUrl": "https://hanul-shop.example/",
+          "detail": { "brno": "1234567890", "mailOrderNo": "2024-서울강남-00001", "ceo": "김가상", "finalUrl": "https://hanul-shop.example/" }
+        }]
+      },
+      {
+        "source": "ftc_mail_order", "status": "found", "query": "1234567890",
+        "url": "https://www.data.go.kr/data/15126315/openapi.do", "message": null, "checkedAt": "2026-12-05T00:00:00.000Z",
+        "records": [{
+          "name": "(주) 하늘 상점", "domain": null, "sourceUrl": "https://www.data.go.kr/data/15126315/openapi.do",
+          "detail": { "brno": "1234567890", "mailOrderNo": "2024-서울강남-00001", "ceo": "김가상", "status": "정상영업", "reportedAt": "20240101", "searchedBy": "brno", "registeredDomain": "smartstore.naver.com/fake-shop" }
+        }]
+      }
+    ],
+    "expected": { "status": "confirmed", "topKey": "hanul-shop.example", "topScore": 55, "candidateCount": 1 }
+  },
+  {
+    "label": "나: 근거가 비슷한 후보 3개",
+    "queries": {
+      "brandTerms": [],
+      "domains": [
+        { "value": "a-shop.example", "from": "clue" },
+        { "value": "b-shop.example", "from": "clue" },
+        { "value": "c-shop.example", "from": "clue" }
+      ],
+      "accountNames": [], "adCopy": []
+    },
+    "sources": [{
+      "source": "vision_web", "status": "found", "query": null, "url": null,
+      "message": null, "checkedAt": "2026-12-05T00:00:00.000Z",
+      "extra": { "entities": [], "bestGuess": [] },
+      "records": [
+        { "name": "가상 상점 가", "domain": "a-shop.example", "sourceUrl": "https://a-shop.example/item", "detail": { "match": "full", "isSocial": false } },
+        { "name": "가상 상점 나", "domain": "b-shop.example", "sourceUrl": "https://b-shop.example/item", "detail": { "match": "full", "isSocial": false } },
+        { "name": "가상 상점 다", "domain": "c-shop.example", "sourceUrl": "https://c-shop.example/item", "detail": { "match": "partial", "isSocial": false } }
+      ]
+    }],
+    "expected": { "status": "candidates", "topKey": "a-shop.example", "topScore": 40, "candidateCount": 3 }
+  },
+  {
+    "label": "다: 브랜드 단서만 있고 기록 없음",
+    "queries": { "brandTerms": [{ "value": "가상 유령브랜드", "from": "clue" }], "domains": [], "accountNames": [], "adCopy": [] },
+    "sources": [{
+      "source": "meta_ad_library", "status": "not_found", "query": "가상 유령브랜드", "url": null,
+      "records": [], "message": "기록을 찾지 못했어요.", "checkedAt": "2026-12-05T00:00:00.000Z"
+    }],
+    "expected": { "status": "none", "topKey": null, "topScore": null, "candidateCount": 0 }
+  },
+  {
+    "label": "라: Meta 페이지 이름만 일치",
+    "queries": { "brandTerms": [], "domains": [], "accountNames": ["@푸른마켓"], "adCopy": [] },
+    "sources": [{
+      "source": "meta_ad_library", "status": "found", "query": "@푸른마켓",
+      "url": "https://www.facebook.com/ads/library/", "message": null, "checkedAt": "2026-12-05T00:00:00.000Z",
+      "records": [{
+        "name": "푸른마켓", "domain": null,
+        "sourceUrl": "https://www.facebook.com/ads/library/?view_all_page_id=0000000000",
+        "detail": { "pageId": "0000000000", "adCount": 1, "creativeBodies": [], "snapshotUrls": [], "platforms": ["facebook"], "firstSeen": null, "matchedTerm": "@푸른마켓" }
+      }]
+    }],
+    "expected": { "status": "candidates", "topKey": "푸른마켓", "topScore": 35, "candidateCount": 1 }
+  }
+]
