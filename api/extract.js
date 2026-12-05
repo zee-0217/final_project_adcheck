@@ -5,14 +5,14 @@ import { PLATFORM_LABELS } from "../public/js/labels.js";
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_BASE64_LENGTH = 4 * Math.ceil(MAX_IMAGE_BYTES / 3);
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const BUSY_RETRY_DELAYS_MS = [2000, 4000];
 
 function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 export default async function handler(req, res) {
-  const started = Date.now();
-  let success = false;
+  let attempts = 0;
   const parts = [];
   res.setHeader("Cache-Control", "no-store");
 
@@ -86,15 +86,17 @@ export default async function handler(req, res) {
       apiKey,
       httpOptions: {
         timeout: 20_000,
-        // 재시도는 아래에서만 관리한다. SDK 자체 재시도로 2회를 넘기지 않는다.
+        // 재시도 횟수와 대기는 아래에서만 관리한다.
         retryOptions: { attempts: 1 },
       },
     });
 
-    for (let attempt = 0; attempt < 2; attempt++) {
+    async function tryModel(modelName) {
+      attempts++;
+      let response;
       try {
-        const response = await ai.models.generateContent({
-          model,
+        response = await ai.models.generateContent({
+          model: modelName,
           contents: [{ role: "user", parts }],
           config: {
             systemInstruction: SYSTEM_PROMPT,
@@ -103,23 +105,56 @@ export default async function handler(req, res) {
             temperature: 0,
           },
         });
-        const clues = JSON.parse(response.text);
-        if (validateExtraction(clues).ok) {
-          success = true;
-          return res.status(200).json({ ok: true, clues });
-        }
-      } catch {
-        // 응답 파싱·통신 오류도 한 번만 재시도한다. 원문과 오류 객체는 로그에 남기지 않는다.
+      } catch (error) {
+        const code = Number(error?.status);
+        console.log({ status: Number.isInteger(code) && code >= 100 && code <= 599 ? code : null, attempts, model: modelName });
+        throw error;
       }
+      console.log({ status: 200, attempts, model: modelName });
+      try {
+        const clues = JSON.parse(response.text);
+        if (validateExtraction(clues).ok) return clues;
+      } catch {
+        // JSON·형식 오류는 null로 구분하며, 응답 원문은 기록하지 않는다.
+      }
+      return null;
     }
 
-    return res.status(502).json({ ok: false, error: "광고 단서를 읽지 못했어요. 잠시 후 다시 시도해 주세요." });
+    let busyRetries = 0;
+    let regularRetries = 0;
+    while (true) {
+      try {
+        const clues = await tryModel(model);
+        if (clues) return res.status(200).json({ ok: true, clues });
+      } catch (error) {
+        const code = Number(error?.status);
+        if (code === 503 || code === 429) {
+          if (busyRetries >= BUSY_RETRY_DELAYS_MS.length) break;
+          await new Promise((resolve) => setTimeout(resolve, BUSY_RETRY_DELAYS_MS[busyRetries++]));
+          continue;
+        }
+      }
+      // 형식 검사 실패와 기타 오류에 대한 기존 1회 재시도는 별도로 유지한다.
+      if (regularRetries >= 1) break;
+      regularRetries++;
+    }
+
+    const fallbackModel = process.env.GEMINI_FALLBACK_MODEL?.trim();
+    if (fallbackModel) {
+      try {
+        const clues = await tryModel(fallbackModel);
+        if (clues) return res.status(200).json({ ok: true, clues });
+      } catch {
+        // 보조 모델은 오류 종류와 관계없이 한 번만 호출한다.
+      }
+    }
+    return res.status(503).json({ ok: false, error: "지금 AI 서버가 붐벼요. 잠시 후 다시 시도해 주세요." });
   } catch {
     return res.status(500).json({ ok: false, error: "분석 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요." });
   } finally {
     // 원본은 파일·DB·캐시에 저장하지 않고 요청 처리가 끝나면 참조를 해제한다.
     parts.length = 0;
     req.body = undefined;
-    console.log({ elapsedMs: Date.now() - started, success });
+    if (attempts === 0) console.log({ status: res.statusCode, attempts, model: null });
   }
 }
