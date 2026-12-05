@@ -28,7 +28,7 @@
     "expected": { "status": "confirmed", "topKey": "hanul-shop.example", "topScore": 55, "candidateCount": 1 }
   },
   {
-    "label": "나: 근거가 비슷한 후보 3개",
+    "label": "나: Vision 기록 3개만 있고 다른 출처 없음",
     "queries": {
       "brandTerms": [],
       "domains": [
@@ -48,7 +48,7 @@
         { "name": "가상 상점 다", "domain": "c-shop.example", "sourceUrl": "https://c-shop.example/item", "detail": { "match": "partial", "isSocial": false } }
       ]
     }],
-    "expected": { "status": "candidates", "topKey": "a-shop.example", "topScore": 40, "candidateCount": 3 }
+    "expected": { "status": "none", "topKey": null, "topScore": null, "candidateCount": 0 }
   },
   {
     "label": "다: 브랜드 단서만 있고 기록 없음",
@@ -57,7 +57,7 @@
       "source": "meta_ad_library", "status": "not_found", "query": "가상 유령브랜드", "url": null,
       "records": [], "message": "기록을 찾지 못했어요.", "checkedAt": "2026-12-05T00:00:00.000Z"
     }],
-    "expected": { "status": "none", "topKey": null, "topScore": null, "candidateCount": 0 }
+    "expected": { "status": "candidates", "topKey": "가상유령브랜드", "topScore": 10, "candidateCount": 1 }
   },
   {
     "label": "라: Meta 페이지 이름만 일치",
@@ -72,5 +72,31 @@
       }]
     }],
     "expected": { "status": "candidates", "topKey": "푸른마켓", "topScore": 35, "candidateCount": 1 }
+  },
+  {
+    "label": "마: 이름만 있고 다른 출처 없음",
+    "queries": {
+      "brandTerms": [{ "value": "광고 속 이름", "from": "clue" }],
+      "domains": [], "accountNames": [], "adCopy": []
+    },
+    "sources": [],
+    "expected": {
+      "status": "candidates", "topKey": "광고속이름", "topScore": 10, "candidateCount": 1,
+      "topName": "광고 속 이름", "topGrade": "estimated"
+    }
+  },
+  {
+    "label": "바: vision만 found, 다른 출처 없음",
+    "queries": { "brandTerms": [], "domains": [], "accountNames": [], "adCopy": [] },
+    "sources": [{
+      "source": "vision_web", "status": "found", "query": null, "url": null,
+      "message": null, "checkedAt": "2026-12-05T00:00:00.000Z",
+      "extra": { "entities": [], "bestGuess": [] },
+      "records": [{
+        "name": "이미지가 발견된 상점", "domain": "vision-only.example", "sourceUrl": "https://vision-only.example/item",
+        "detail": { "match": "full", "isSocial": false }
+      }]
+    }],
+    "expected": { "status": "none", "topKey": null, "topScore": null, "candidateCount": 0 }
   }
 ]
