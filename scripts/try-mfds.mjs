@@ -1,13 +1,14 @@
-import { lookupHealthFood } from "../lib/mfds.js";
+import { lookupHealthFood, lookupFood } from "../lib/mfds.js";
 
 async function main() {
   const [mode, productName, companyHint] = process.argv.slice(2);
-  if (mode !== "hff" || !productName?.trim()) {
-    console.error('사용법: node --env-file=.env scripts/try-mfds.mjs hff "제품명" "회사 이름(선택)"');
+  const lookup = mode === "hff" ? lookupHealthFood : mode === "food" ? lookupFood : null;
+  if (!lookup || !productName?.trim()) {
+    console.error('사용법: node --env-file=.env scripts/try-mfds.mjs (hff|food) "제품명" "회사 이름(선택)"');
     process.exitCode = 1;
     return;
   }
-  const result = await lookupHealthFood({ productName, companyHint });
+  const result = await lookup({ productName, companyHint });
   console.log(`status: ${result.status}, 건수: ${result.records.length}`);
   for (const record of result.records) {
     console.log(JSON.stringify({ 제품명: record.name, 업소명: record.detail.company,

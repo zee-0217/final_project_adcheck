@@ -120,3 +120,23 @@
 {"C003":{"total_count":"0","RESULT":{"MSG":"해당하는 데이터가 없습니다.","CODE":"INFO-200"}}}
 ### 오류 응답
 {"C003":{"total_count":"","RESULT":{"MSG":"인증키가 유효하지 않습니다. 인증키가 없는 경우,  홈페이지에서 인증키를 신청하십시오.","CODE":"INFO-100"}}}
+
+### 실제 요청 예시 (2026-12-06 직접 확인)
+- 제품명 검색: http://openapi.foodsafetykorea.go.kr/api/{KEY}/C002/json/1/5/PRDLST_NM=새우깡
+### 정상 응답 예시
+{"C002":{"total_count":"25","row":[{"RAWMTRL_ORDNO":"1,2,3,4,5,6,7,8","PRDLST_REPORT_NO":"19720154001507","PRMS_DT":"20240419","LCNS_NO":"19720154001","PRDLST_NM":"고추장새우깡","ETQTY_XPORT_PRDLST_YN":"N","BSSH_NM":"(주)농심","PRDLST_DCNM":"과자","CHNG_DT":"20240424","RAWMTRL_NM":"곡류가공품, 미강유(현미유), 팜유류, 향미유, 참기름, 혼합제제, 복합조미식품, 정제수"},{"RAWMTRL_ORDNO":"10,9,8,7,1","PRDLST_REPORT_NO":"19760342001384","PRMS_DT":"20180518","LCNS_NO":"19760342001","PRDLST_NM":"깐풍새우깡","ETQTY_XPORT_PRDLST_YN":"N","BSSH_NM":"(주)농심","PRDLST_DCNM":"과자","CHNG_DT":"20180519","RAWMTRL_NM":"향미유, 복합조미식품, 팜유류, 미강유(현미유), 곡류가공품"},{"RAWMTRL_ORDNO":"6,5,4,3,2,1","PRDLST_REPORT_NO":"20130368394175","PRMS_DT":"20260901","LCNS_NO":"20130368394","PRDLST_NM":"냉동리얼새우깡","ETQTY_XPORT_PRDLST_YN":"N","BSSH_NM":"에스엠푸드코리아(주)","PRDLST_DCNM":"기타 수산물가공품","CHNG_DT":"20260904","RAWMTRL_NM":"감자전분, 대두단백, 정제소금, 백설탕, 밀가루, 새우"},{"RAWMTRL_ORDNO":"6,5,4,3,2,1","PRDLST_REPORT_NO":"20190144840104","PRMS_DT":"20230201","LCNS_NO":"20190144840","PRDLST_NM":"맛샘 국내산 리얼 새우깡","ETQTY_XPORT_PRDLST_YN":"O","BSSH_NM":"초산씨푸드(주)","PRDLST_DCNM":"기타 수산물가공품","CHNG_DT":"20230202","RAWMTRL_NM":"복합조미식품, 콩기름(대두유), 곡류가공품, 전분가공품, 정제수, 새우"},{"RAWMTRL_ORDNO":"5,4,3,2,1","PRDLST_REPORT_NO":"19720154001458","PRMS_DT":"20200827","LCNS_NO":"19720154001","PRDLST_NM":"매운새우깡","ETQTY_XPORT_PRDLST_YN":"N","BSSH_NM":"(주)농심","PRDLST_DCNM":"과자","CHNG_DT":"20200828","RAWMTRL_NM":"향미유, 기타가공품, 팜유, 미강유(현미유), 곡류가공품"}],"RESULT":{"MSG":"정상처리되었습니다.","CODE":"INFO-000"}}}
+### 자료 없음 응답
+{"C002":{"total_count":"0","RESULT":{"MSG":"해당하는 데이터가 없습니다.","CODE":"INFO-200"}}}
+### 오류 응답
+{"C002":{"total_count":"","RESULT":{"MSG":"인증키가 유효하지 않습니다. 인증키가 없는 경우,  홈페이지에서 인증키를 신청하십시오.","CODE":"INFO-100"}}}
+
+### 실제 요청 예시 (2026-12-06 직접 확인)
+- 제품명 검색: http://openapi.foodsafetykorea.go.kr/api/{KEY}/I2715/json/1/5/PRDT_NM=PartySmart
+- 제품명 항목 이름: PRDT_NM (요청 주소 끝에 /PRDT_NM=값, 이름 일부만 넣어도 검색됨)
+- 응답 항목 대응: 제품명 PRDT_NM, 제조사 MUFC_NM, 검출 성분 INGR_NM_LST, 차단 시작일 STT_YMD, 제조국 MUFC_CNTRY_NM
+### 정상 응답 예시
+{"I2715":{"total_count":"2","row":[{"LAST_UPDT_DTM":"20261201","CRET_DTM":"20261201","SELF_IMPORT_SEQ":"20260214","PRDT_NM":"PartySmart HANGOVER PREVENTION FOR A BETTER MORNING 12 CAPSULES","INGR_NM_LST":"Andrographis","MUFC_CNTRY_NM":"미국","STT_YMD":"20261201","BARCD_CTN":"8901138010171","END_YMD":"20291231","MUFC_NM":"Himalaya Wellness Company","IMAGE_URL":"http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq\u003d20260214\u0026atch_file_seq\u003d2727169\u0026prgr_idntfc_grp\u003dSELFIMPORTCUS, http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq\u003d20260214\u0026atch_file_seq\u003d2727170\u0026prgr_idntfc_grp\u003dSELFIMPORTCUS"},{"LAST_UPDT_DTM":"20261201","CRET_DTM":"20261201","SELF_IMPORT_SEQ":"20260213","PRDT_NM":"PartySmart HANGOVER PREVENTION FOR A BETTER MORNING 5X5 CAPSULES","INGR_NM_LST":"Andrographis, Phyllanthus amarus","MUFC_CNTRY_NM":"미국","STT_YMD":"20261201","BARCD_CTN":"8901138817060","END_YMD":"20291231","MUFC_NM":"Himalaya Wellness Company","IMAGE_URL":"http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq\u003d20260213\u0026atch_file_seq\u003d2727167\u0026prgr_idntfc_grp\u003dSELFIMPORTCUS, http://coop.foodsafetykorea.go.kr/open/commonfileView.do?self_import_seq\u003d20260213\u0026atch_file_seq\u003d2727168\u0026prgr_idntfc_grp\u003dSELFIMPORTCUS"}],"RESULT":{"MSG":"정상처리되었습니다.","CODE":"INFO-000"}}}
+### 자료 없음 응답
+{"I2715":{"total_count":"0","RESULT":{"MSG":"해당하는 데이터가 없습니다.","CODE":"INFO-200"}}}
+### 오류 응답
+{"I2715":{"total_count":"","RESULT":{"MSG":"인증키가 유효하지 않습니다. 인증키가 없는 경우,  홈페이지에서 인증키를 신청하십시오.","CODE":"INFO-100"}}}
