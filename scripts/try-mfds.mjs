@@ -1,0 +1,23 @@
+import { lookupHealthFood } from "../lib/mfds.js";
+
+async function main() {
+  const [mode, productName, companyHint] = process.argv.slice(2);
+  if (mode !== "hff" || !productName?.trim()) {
+    console.error('사용법: node --env-file=.env scripts/try-mfds.mjs hff "제품명" "회사 이름(선택)"');
+    process.exitCode = 1;
+    return;
+  }
+  const result = await lookupHealthFood({ productName, companyHint });
+  console.log(`status: ${result.status}, 건수: ${result.records.length}`);
+  for (const record of result.records) {
+    console.log(JSON.stringify({ 제품명: record.name, 업소명: record.detail.company,
+      companyMatch: record.detail.companyMatch === true,
+      원재료: record.detail.ingredients === null ? null : Array.from(record.detail.ingredients).slice(0, 60).join("") }, null, 2));
+  }
+  if (result.message) console.log(result.message);
+}
+
+main().catch(() => {
+  console.error("식약처 조회 예시를 실행하지 못했어요. 입력한 제품명을 확인해 주세요.");
+  process.exitCode = 1;
+});
