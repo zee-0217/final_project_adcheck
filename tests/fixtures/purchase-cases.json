@@ -1,0 +1,79 @@
+[
+  {
+    "name": "가: 확인된 광고주와 자사몰 — 같은 도메인 상품 페이지 우선·URL 중복 제거",
+    "productQuery": {
+      "productName": "하루 레몬티", "brand": "하루", "advertiserName": "하루상점",
+      "advertiserDomain": "haru-shop.example", "categoryHint": "일반식품",
+      "keyword": "하루 레몬티", "hasProduct": true
+    },
+    "selectedAdvertiser": {
+      "key": "haru-shop.example", "name": "하루상점", "domain": "haru-shop.example", "grade": "confirmed",
+      "evidence": [{ "type": "ftc_match", "source": "ftc_mail_order", "text": "공정위 등록 상호가 쇼핑몰 표시와 같아요",
+        "url": "https://www.data.go.kr/data/15126315/openapi.do", "grade": "confirmed", "points": 35 }],
+      "selectedBy": "auto", "checkedAt": "2026-12-06T00:00:00.000Z"
+    },
+    "visionPages": [
+      { "url": "https://www.haru-shop.example/products/lemon-tea", "title": "하루 레몬티" },
+      { "url": "https://www.haru-shop.example/products/lemon-tea", "title": "하루 레몬티" }
+    ],
+    "expected": { "official": 1, "sale_page": 0, "search_link": 2 }
+  },
+  {
+    "name": "나: official_guess 광고주",
+    "productQuery": {
+      "productName": "봄빛 핸드크림", "brand": "봄빛", "advertiserName": "봄빛상점",
+      "advertiserDomain": "bombit-shop.example", "categoryHint": "화장품·뷰티",
+      "keyword": "봄빛 핸드크림", "hasProduct": true
+    },
+    "selectedAdvertiser": {
+      "key": "bombit-shop.example", "name": "봄빛상점", "domain": "bombit-shop.example", "grade": "estimated",
+      "evidence": [], "selectedBy": "user", "checkedAt": "2026-12-06T00:00:00.000Z", "basis": "official_guess"
+    },
+    "visionPages": [],
+    "expected": { "official": 1, "sale_page": 0, "search_link": 2 }
+  },
+  {
+    "name": "다: 광고주가 스마트스토어 판매자",
+    "productQuery": {
+      "productName": "포근 담요", "brand": "포근", "advertiserName": "포근상점",
+      "advertiserDomain": "smartstore.naver.com", "categoryHint": "생활용품·소비재",
+      "keyword": "포근 담요", "hasProduct": true
+    },
+    "selectedAdvertiser": {
+      "key": "smartstore.naver.com", "name": "포근상점", "domain": "smartstore.naver.com", "grade": "estimated",
+      "evidence": [], "selectedBy": "user", "checkedAt": "2026-12-06T00:00:00.000Z"
+    },
+    "visionPages": [
+      { "url": "https://smartstore.naver.com/pogeun/products/123456789", "title": "포근 담요" },
+      { "url": "https://smartstore.naver.com/pogeun/products/123456789", "title": "포근 담요" }
+    ],
+    "expected": { "official": 0, "sale_page": 1, "search_link": 2 }
+  },
+  {
+    "name": "라: Vision 페이지 3개 중 제목에 브랜드가 있는 것 1개",
+    "productQuery": {
+      "productName": "레몬티", "brand": "하루", "advertiserName": null,
+      "advertiserDomain": null, "categoryHint": "일반식품", "keyword": "하루 레몬티", "hasProduct": true
+    },
+    "selectedAdvertiser": null,
+    "visionPages": [
+      { "url": "https://www.coupang.com/vp/products/10001", "title": "하루 레몬티" },
+      { "url": "https://smartstore.naver.com/other/products/20002", "title": "다른 상점 과자" },
+      { "url": "https://www.11st.co.kr/products/30003", "title": "간식 모음" }
+    ],
+    "expected": { "official": 0, "sale_page": 1, "search_link": 2 }
+  },
+  {
+    "name": "마: 광고주 없음 — selectedBy none",
+    "productQuery": {
+      "productName": "하루 레몬티", "brand": "하루", "advertiserName": null,
+      "advertiserDomain": null, "categoryHint": "일반식품", "keyword": "하루 레몬티", "hasProduct": true
+    },
+    "selectedAdvertiser": {
+      "key": null, "name": "선택하지 않은 상점", "domain": "unselected-shop.example", "grade": "unavailable",
+      "evidence": [], "selectedBy": "none", "checkedAt": "2026-12-06T00:00:00.000Z"
+    },
+    "visionPages": [],
+    "expected": { "official": 0, "sale_page": 0, "search_link": 2 }
+  }
+]
