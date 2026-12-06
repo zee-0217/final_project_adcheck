@@ -28,3 +28,4 @@ Thumbs.db
 
 .vercel
 tests/results/clues-cache/
+.env*
