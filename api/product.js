@@ -201,7 +201,9 @@ export default async function handler(req, res) {
     const card = {
       advertiser: { key: none ? null : selectedAdvertiser.key, name: productQuery.advertiserName,
         domain: productQuery.advertiserDomain, grade: none ? "unavailable" : selectedAdvertiser.grade, selectedBy: selectedAdvertiser.selectedBy },
-      product: { name: productQuery.productName, nameSource: "ai_clue" },
+      product: productQuery.productName
+        ? { name: productQuery.productName, nameSource: confirmedClues.productName?.source === "user" ? "user" : "ai_clue" }
+        : { name: null, nameSource: null },
       fields: { image: image?.field ?? makeField({ key: "image", grade: "not_applicable" }), category, ingredients, hazard },
       purchases,
       sources: [...(image?.sourceResults ?? []), hff, food, block].filter(Boolean)

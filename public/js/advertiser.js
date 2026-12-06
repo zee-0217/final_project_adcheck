@@ -324,6 +324,7 @@ async function requestAdvertiser(session) {
         .map((record) => ({ url: record.sourceUrl, title: typeof record.name === "string" ? record.name : null }));
       try {
         sessionStorage.setItem("visionPages", JSON.stringify(visionPages));
+        sessionStorage.setItem("identifySources", JSON.stringify(list(result.sources).map(({ source, status, url, checkedAt, message }) => ({ source, status, url, checkedAt, message }))));
       } catch {
         throw new Error("제품 확인용 페이지 정보를 저장하지 못했어요. 브라우저 저장 공간 설정을 확인하고 다시 시도해 주세요.");
       }

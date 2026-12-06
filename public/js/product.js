@@ -191,15 +191,29 @@ function purchasesCard(card) {
 
 function sourcesCard(card) {
   const node = section("⑤ 출처");
-  const items = element("ul", "product-source-list");
-  for (const source of card.sources) {
-    const row = element("li", "");
-    row.append(element("p", "", `${SOURCE_NAMES[source.source] ?? "출처"} · ${STATUS_LABELS[source.status] ?? "상태 정보 없음"} · ${checkedTime(source.checkedAt)}`));
-    if (hasText(source.message)) row.append(element("p", "product-note", source.message));
-    items.append(row);
-  }
-  if (!items.children.length) items.append(element("li", "", "이번 조회에서 표시할 출처가 없어요"));
-  node.append(items);
+  const addGroup = (title, sources) => {
+    const group = element("div", "product-fact");
+    group.append(element("h3", "product-manual-title", title));
+    const items = element("ul", "product-source-list");
+    for (const source of sources) {
+      const row = element("li", "");
+      const line = element("p", "");
+      const name = SOURCE_NAMES[source.source] ?? "출처";
+      line.append(link(`${name} 원문 보기`, source.url) ?? name,
+        ` · ${STATUS_LABELS[source.status] ?? "상태 정보 없음"} · ${checkedTime(source.checkedAt)}`);
+      row.append(line);
+      if (hasText(source.message)) row.append(element("p", "product-note", source.message));
+      items.append(row);
+    }
+    if (!items.children.length) items.append(element("li", "", "이번 조회에서 표시할 출처가 없어요"));
+    group.append(items);
+    node.append(group);
+  };
+  let identifySources = [];
+  try { identifySources = list(JSON.parse(sessionStorage.getItem("identifySources") ?? "[]")).filter(isObject); }
+  catch { /* 저장값이 없거나 읽을 수 없으면 광고주 출처 묶음을 생략한다. */ }
+  if (identifySources.length) addGroup("광고주 확인에 쓴 출처", identifySources);
+  addGroup("제품·구매처 확인에 쓴 출처", card.sources);
   return node;
 }
 

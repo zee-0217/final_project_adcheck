@@ -19,6 +19,7 @@ async function main() {
       continue;
     }
     console.log(JSON.stringify({ 제품명: record.name, 업소명: record.detail.company,
+      queryUsed: record.detail.queryUsed,
       companyMatch: record.detail.companyMatch === true,
       원재료: record.detail.ingredients === null ? null : Array.from(record.detail.ingredients).slice(0, 60).join("") }, null, 2));
   }
