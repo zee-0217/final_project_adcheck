@@ -1,0 +1,145 @@
+[
+  {
+    "name": "가: 제품이 없는 광고는 세 칸 모두 해당 없음",
+    "productQuery": { "productName": "투자 입문 강의", "brand": "배움연구소", "categoryHint": "투자·금융", "hasProduct": false },
+    "hff": null, "food": null, "block": null,
+    "expected": { "category": "not_applicable", "ingredients": "not_applicable", "hazard": "not_applicable" },
+    "expectedNotes": { "category": "제품이 없는 광고예요", "ingredients": "제품이 없는 광고예요", "hazard": "제품이 없는 광고예요" }
+  },
+  {
+    "name": "나: 건강기능식품 이름·업소 일치, 일반식품보다 우선",
+    "productQuery": { "productName": "하루 비타민", "brand": "하루", "categoryHint": "영양제", "hasProduct": true },
+    "hff": {
+      "source": "mfds_hff", "status": "found", "query": "하루 비타민", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+      "checkedAt": "2026-12-06T00:00:00.000Z", "message": null,
+      "records": [{ "name": "하루비타민", "domain": null, "sourceUrl": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+        "detail": { "company": "하루", "ingredients": "비타민C, 포도당", "functionality": "영양소 보충", "reportNo": "10001", "companyMatch": true } }]
+    },
+    "food": {
+      "source": "mfds_food", "status": "found", "query": "하루 비타민", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+      "checkedAt": "2026-12-06T00:00:00.000Z", "message": null,
+      "records": [{ "name": "하루 비타민", "domain": null, "sourceUrl": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+        "detail": { "company": "하루", "ingredients": "설탕", "foodType": "캔디류", "reportNo": "10002", "companyMatch": true } }]
+    },
+    "block": null,
+    "expected": { "category": "confirmed", "ingredients": "confirmed", "hazard": "unavailable" },
+    "expectedSource": "hff",
+    "expectedValues": { "category": "건강기능식품", "ingredients": { "ingredients": "비타민C, 포도당", "functionality": "영양소 보충" } }
+  },
+  {
+    "name": "다: 건강기능식품 이름이 같아도 업소가 다르면 추정",
+    "productQuery": { "productName": "하루 비타민", "brand": "하루", "categoryHint": "건강기능식품", "hasProduct": true },
+    "hff": {
+      "source": "mfds_hff", "status": "found", "query": "하루 비타민", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+      "checkedAt": "2026-12-06T00:00:00.000Z", "message": null,
+      "records": [{ "name": "하루 비타민", "domain": null, "sourceUrl": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+        "detail": { "company": "다른 회사", "ingredients": "비타민C", "functionality": null, "reportNo": "10003" } }]
+    },
+    "food": null, "block": null,
+    "expected": { "category": "estimated", "ingredients": "estimated", "hazard": "unavailable" },
+    "expectedSource": "hff",
+    "expectedNotes": { "category": "이름이 비슷한 제품이라 같은 제품이 아닐 수 있어요", "ingredients": "이름이 비슷한 제품이라 같은 제품이 아닐 수 있어요" }
+  },
+  {
+    "name": "라: 일반식품 이름·업소 일치와 식품유형 표시",
+    "productQuery": { "productName": "스윙칩", "brand": "오리온", "categoryHint": "일반식품", "hasProduct": true },
+    "hff": { "source": "mfds_hff", "status": "not_found", "query": "스윙칩", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do", "records": [], "message": "목록에서 찾지 못했어요", "checkedAt": "2026-12-06T00:00:00.000Z" },
+    "food": {
+      "source": "mfds_food", "status": "found", "query": "스윙칩", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+      "checkedAt": "2026-12-06T00:00:00.000Z", "message": null,
+      "records": [{ "name": "스윙칩", "domain": null, "sourceUrl": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+        "detail": { "company": "오리온", "ingredients": "감자, 식용유", "foodType": "과자", "reportNo": "20001", "companyMatch": true } }]
+    },
+    "block": null,
+    "expected": { "category": "confirmed", "ingredients": "confirmed", "hazard": "unavailable" },
+    "expectedSource": "food",
+    "expectedValues": { "category": "일반식품 (과자)", "ingredients": { "ingredients": "감자, 식용유" } }
+  },
+  {
+    "name": "마: 스윙칩과 스윙칩 고수맛은 업소가 같아도 추정",
+    "productQuery": { "productName": "스윙칩", "brand": "오리온", "categoryHint": "과자", "hasProduct": true },
+    "hff": null,
+    "food": {
+      "source": "mfds_food", "status": "found", "query": "스윙칩", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+      "checkedAt": "2026-12-06T00:00:00.000Z", "message": null,
+      "records": [{ "name": "스윙칩 고수맛", "domain": null, "sourceUrl": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+        "detail": { "company": "오리온", "ingredients": "감자, 고수분말", "foodType": "과자", "reportNo": "20002", "companyMatch": true } }]
+    },
+    "block": null,
+    "expected": { "category": "estimated", "ingredients": "estimated", "hazard": "unavailable" },
+    "expectedSource": "food",
+    "expectedNotes": { "category": "이름이 비슷한 제품이라 같은 제품이 아닐 수 있어요", "ingredients": "이름이 비슷한 제품이라 같은 제품이 아닐 수 있어요" }
+  },
+  {
+    "name": "바: 공공 기록 없음·화장품 추정은 확인 불가",
+    "productQuery": { "productName": "봄빛 크림", "brand": "봄빛", "categoryHint": "화장품·뷰티", "hasProduct": true },
+    "hff": null, "food": null, "block": null,
+    "expected": { "category": "unavailable", "ingredients": "unavailable", "hazard": "not_applicable" },
+    "expectedNotes": { "category": "AI가 캡처에서 '화장품·뷰티'(으)로 추정했지만 공공 기록에서 확인하지 못했어요", "ingredients": "화장품 전성분은 이번 버전에서 제공하지 않아요" }
+  },
+  {
+    "name": "사: 식품 힌트·차단 목록 제조사 일치는 확인됨",
+    "productQuery": { "productName": "가상 영양제", "brand": "가상 브랜드", "categoryHint": "영양제", "hasProduct": true },
+    "hff": null, "food": null,
+    "block": {
+      "source": "mfds_overseas_block", "status": "found", "query": "가상 영양제", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+      "checkedAt": "2026-12-06T00:00:00.000Z", "message": "식약처 해외직구 위해식품 차단 목록에 이름이 같은 제품이 있어요",
+      "records": [{ "name": "가상 영양제", "domain": null, "sourceUrl": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+        "detail": { "maker": "가상 브랜드", "reason": "예시 검출 성분", "blockedAt": "20261201", "brandMatch": true } }]
+    },
+    "expected": { "category": "unavailable", "ingredients": "unavailable", "hazard": "confirmed" },
+    "expectedValues": { "hazard": "식약처 해외직구 위해식품 차단 목록에 이름이 같은 제품이 있어요 · 차단 사유: 예시 검출 성분" }
+  },
+  {
+    "name": "아: 차단 목록 자료 없음은 직접 확인",
+    "productQuery": { "productName": "하루 젤리", "brand": "하루", "categoryHint": "젤리", "hasProduct": true },
+    "hff": null, "food": null,
+    "block": { "source": "mfds_overseas_block", "status": "not_found", "query": "하루 젤리", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do", "records": [], "message": "식약처 해외직구 위해식품 차단 목록에서 찾지 못했어요", "checkedAt": "2026-12-06T00:00:00.000Z" },
+    "expected": { "category": "unavailable", "ingredients": "unavailable", "hazard": "manual" },
+    "expectedValues": { "hazard": "식약처 해외직구 위해식품 차단 목록에서 찾지 못했어요" },
+    "expectedNotes": { "hazard": "이름이 달라 못 찾았을 수도 있어요. 원문에서 직접 확인해 보세요" }
+  },
+  {
+    "name": "자: 차단 조회 오류는 사유와 확인 불가",
+    "productQuery": { "productName": "하루 음료", "brand": "하루", "categoryHint": "음료", "hasProduct": true },
+    "hff": null, "food": null,
+    "block": { "source": "mfds_overseas_block", "status": "error", "query": "하루 음료", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do", "records": [], "message": "식품안전나라 인증키가 유효하지 않아요. 키와 API 이용 권한을 확인해 주세요.", "checkedAt": "2026-12-06T00:00:00.000Z" },
+    "expected": { "category": "unavailable", "ingredients": "unavailable", "hazard": "unavailable" },
+    "expectedNotes": { "hazard": "식약처 인증키가 유효하지 않아요. 키와 API 이용 권한을 확인해 주세요." }
+  },
+  {
+    "name": "차: 차단 목록의 이름만 일치하면 추정",
+    "productQuery": { "productName": "가상 보충제", "brand": "다른 브랜드", "categoryHint": "보충제", "hasProduct": true },
+    "hff": null, "food": null,
+    "block": {
+      "source": "mfds_overseas_block", "status": "found", "query": "가상 보충제", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+      "checkedAt": "2026-12-06T00:00:00.000Z", "message": null,
+      "records": [{ "name": "가상 보충제", "domain": null, "sourceUrl": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+        "detail": { "maker": "별도 제조사", "reason": "예시 성분", "blockedAt": "20261201" } }]
+    },
+    "expected": { "category": "unavailable", "ingredients": "unavailable", "hazard": "estimated" }
+  },
+  {
+    "name": "카: 차단 조회 생략 사유는 키 없음",
+    "productQuery": { "productName": "하루 비타민", "brand": "하루", "categoryHint": "건강", "hasProduct": true },
+    "hff": null, "food": null,
+    "block": { "source": "mfds_overseas_block", "status": "skipped", "query": "하루 비타민", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do", "records": [], "message": "식품안전나라 키가 없어요", "checkedAt": "2026-12-06T00:00:00.000Z" },
+    "expected": { "category": "unavailable", "ingredients": "unavailable", "hazard": "unavailable" },
+    "expectedNotes": { "hazard": "식약처 키가 없어요" }
+  },
+  {
+    "name": "타: 출처가 있는 식약처 원문은 그대로 유지",
+    "productQuery": { "productName": "하루 비타민", "brand": "하루", "categoryHint": "건강기능식품", "hasProduct": true },
+    "hff": {
+      "source": "mfds_hff", "status": "found", "query": "하루 비타민", "url": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+      "checkedAt": "2026-12-06T00:00:00.000Z", "message": null,
+      "records": [{ "name": "하루 비타민", "domain": null, "sourceUrl": "https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do",
+        "detail": { "company": "하루", "ingredients": "비타민C", "functionality": "예시 효과 설명", "reportNo": "10004", "companyMatch": true } }]
+    },
+    "food": null, "block": null,
+    "expected": { "category": "confirmed", "ingredients": "confirmed", "hazard": "unavailable" },
+    "expectedSource": "hff",
+    "expectedValues": { "ingredients": { "ingredients": "비타민C", "functionality": "예시 효과 설명" } },
+    "expectedNotes": { "category": null, "ingredients": null }
+  }
+]
