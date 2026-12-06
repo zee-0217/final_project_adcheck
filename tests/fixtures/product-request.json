@@ -1,0 +1,26 @@
+{
+  "confirmedClues": {
+    "brands": [{ "value": "육육걸즈", "source": "user" }],
+    "adCopy": [],
+    "urls": [{ "value": "66girls.co.kr", "source": "user" }],
+    "accountName": null,
+    "productName": null,
+    "productCategory": null,
+    "platform": { "value": "instagram", "source": "user" },
+    "aiOriginal": null
+  },
+  "selectedAdvertiser": {
+    "key": "66girls.co.kr",
+    "name": "육육걸즈",
+    "domain": "66girls.co.kr",
+    "grade": "estimated",
+    "evidence": [],
+    "selectedBy": "user",
+    "checkedAt": "2026-12-06T00:00:00.000Z"
+  },
+  "visionPages": [
+    { "url": "https://66girls.co.kr/", "title": "육육걸즈" },
+    { "url": "", "title": "" },
+    { "url": "", "title": "" }
+  ]
+}

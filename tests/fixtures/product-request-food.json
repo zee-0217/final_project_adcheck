@@ -1,0 +1,22 @@
+{
+  "confirmedClues": {
+    "brands": [{ "value": "오리온", "source": "user" }],
+    "adCopy": [],
+    "urls": [],
+    "accountName": null,
+    "productName": { "value": "스윙칩", "source": "user" },
+    "productCategory": { "value": "일반식품", "source": "ai" },
+    "platform": null,
+    "aiOriginal": null
+  },
+  "selectedAdvertiser": {
+    "key": "오리온",
+    "name": "오리온",
+    "domain": null,
+    "grade": "estimated",
+    "evidence": [],
+    "selectedBy": "user",
+    "checkedAt": "2026-12-06T00:00:00.000Z"
+  },
+  "visionPages": []
+}
