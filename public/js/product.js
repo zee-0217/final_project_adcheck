@@ -252,11 +252,18 @@ function showError(session, message, retry = true) {
   title.focus();
 }
 
-function showCard(session, card) {
+function showCard(session, card, cached = false) {
   const title = heading("제품·구매처 확인 결과");
   const cards = element("div", "product-cards");
   cards.append(advertiserCard(card, session.payload.selectedAdvertiser), imageCard(card, session.payload.confirmedClues),
     informationCard(card), purchasesCard(card), sourcesCard(card));
+  if (cached) {
+    const date = new Date(card.checkedAt);
+    const dateText = Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", month: "long", day: "numeric",
+    }).format(date) + " " + checkedTime(card.checkedAt) : "확인 불가";
+    cards.lastElementChild.before(element("p", "product-note", `저장된 조회 결과예요 (조회 시각 ${dateText})`));
+  }
   const footer = element("footer", "product-footer");
   footer.append(element("p", "product-note", "AdCheck는 광고가 사실인지 판단하지 않아요. 위 정보는 각 출처에서 조회한 시각 기준이에요."),
     element("p", "product-report-title", "의심되는 광고를 신고하려면"),
@@ -293,7 +300,7 @@ async function loadCard(session) {
     catch { throw new Error("제품·구매처 확인 서비스의 응답을 읽지 못했어요. 다시 시도해 주세요."); }
     if (!response.ok || data?.ok !== true) throw new Error(hasText(data?.error) ? data.error : "제품과 구매처를 확인하지 못했어요. 다시 시도해 주세요.");
     if (!validCard(data.card)) throw new Error("제품·구매처 결과의 형식이 올바르지 않아요. 다시 시도해 주세요.");
-    if (activeSession === session) showCard(session, data.card);
+    if (activeSession === session) showCard(session, data.card, data.cached === true);
   } catch (error) {
     if (activeSession !== session) return;
     showError(session, controller.signal.aborted ? "40초 안에 응답을 받지 못했어요. 다시 시도해 주세요."

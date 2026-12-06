@@ -6,6 +6,7 @@ import { lookupHealthFood, lookupFood, lookupOverseasBlock } from "../lib/mfds.j
 import { classifyProduct } from "../lib/classify.js";
 import { makeField, findUnsourcedFacts } from "../lib/product-format.js";
 import { makeSourceResult } from "../lib/lookup-format.js";
+import { makeCacheKey, getCachedCard, saveCard, saveAdvertiserMatch } from "../lib/cache.js";
 
 const SOURCE_TIMEOUT_MS = 12_000;
 const MAX_SOURCE_RECORDS = 3;
@@ -172,11 +173,18 @@ export default async function handler(req, res) {
     if (body.confirmedClues != null && !validClues(body.confirmedClues)) {
       return res.status(400).json({ ok: false, error: "확인한 단서의 입력 형식을 확인해 주세요." });
     }
+    const refresh = body.refresh === true;
     const { confirmedClues, selectedAdvertiser, visionPages } = requestInput(body);
     body = null;
     req.body = undefined;
 
     const productQuery = buildProductQuery({ confirmedClues, selectedAdvertiser });
+    const cacheKey = makeCacheKey(productQuery, selectedAdvertiser);
+    const cachedCard = refresh ? null : await getCachedCard(cacheKey);
+    if (selectedAdvertiser.selectedBy === "user" && productQuery.brand) {
+      void saveAdvertiserMatch({ brand: productQuery.brand, selectedAdvertiser }).catch(() => {});
+    }
+    if (cachedCard) return res.status(200).json({ ok: true, card: cachedCard, cached: true });
     const purchases = collectPurchases({ productQuery, selectedAdvertiser, visionPages });
     let image = null, hff = null, food = null, block = null;
     if (productQuery.hasProduct) {
@@ -201,7 +209,8 @@ export default async function handler(req, res) {
       checkedAt: new Date().toISOString(),
     };
     removeUnsourcedFacts(card);
-    return res.status(200).json({ ok: true, card });
+    if (!card.sources.some((source) => source.status === "error")) await saveCard(cacheKey, card);
+    return res.status(200).json({ ok: true, card, cached: false });
   } catch {
     return res.status(500).json({ ok: false, error: "제품·구매처 확인 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요." });
   } finally { req.body = undefined; }
