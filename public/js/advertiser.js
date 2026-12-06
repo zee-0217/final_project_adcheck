@@ -1,5 +1,6 @@
 import { takePendingImage } from "./upload.js";
 import { GRADE_LABELS, SOURCE_LABELS, STATUS_LABELS } from "./labels.js";
+import { showProduct } from "./product.js";
 
 const REQUEST_TIMEOUT_MS = 40_000;
 const MAX_REQUEST_BYTES = 4_500_000;
@@ -167,9 +168,7 @@ function saveSelection(session, candidate, selectedBy) {
   session.root.querySelectorAll(".advertiser-card").forEach((card) => {
     card.classList.toggle("is-selected", Boolean(candidate && card.dataset.key === candidate.key));
   });
-  const message = element("p", "advertiser-next", "제품·구매처 확인은 다음 버전에서 연결돼요");
-  message.setAttribute("role", "status");
-  session.actions.replaceChildren(message);
+  session.actions.replaceChildren(button("제품·구매처 확인하기", () => showProduct()));
 }
 
 function candidateCard(session, candidate, index) {
@@ -319,7 +318,17 @@ async function requestAdvertiser(session) {
     const result = data.result;
     if (!result || !["confirmed", "candidates", "none"].includes(result.status) || !Array.isArray(result.candidates) ||
         (result.status === "confirmed" && !result.candidates.length)) throw new Error("광고주 조회 결과의 형식이 올바르지 않아요. 다시 시도해 주세요.");
-    if (activeSession === session) showResult(session, result, data.notice);
+    if (activeSession === session) {
+      const visionPages = list(result.sources).filter((source) => source?.source === "vision_web")
+        .flatMap((source) => list(source.records)).filter((record) => safeUrl(record?.sourceUrl)).slice(0, 10)
+        .map((record) => ({ url: record.sourceUrl, title: typeof record.name === "string" ? record.name : null }));
+      try {
+        sessionStorage.setItem("visionPages", JSON.stringify(visionPages));
+      } catch {
+        throw new Error("제품 확인용 페이지 정보를 저장하지 못했어요. 브라우저 저장 공간 설정을 확인하고 다시 시도해 주세요.");
+      }
+      showResult(session, result, data.notice);
+    }
   } catch (error) {
     if (activeSession !== session) return;
     const message = controller.signal.aborted ? "40초 안에 응답을 받지 못했어요. 다시 시도해 주세요."
